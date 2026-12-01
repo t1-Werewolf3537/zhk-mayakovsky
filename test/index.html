@@ -13,15 +13,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, minimal-ui">
   
-  <title>ЖК &quot;Маяковский&quot; 3D-тур по 3-комнатной квартире  - 80м² | Кирилл Бахарев</title>  
-  <meta name="description" content="3D-тур по квартире в ЖК «Маяковский» 3-комнатная квартира (80 кв.м). Профессиональная 3D-визуализация интерьера | Кирилл Бахарев">
+  <title>ЖК &quot;Маяковский&quot; 3D-тур по 1-комнатной квартире  - 39м² | Кирилл Бахарев</title>  
+  <meta name="description" content="3D-тур по квартире в ЖК «Маяковский» 1-комнатная квартира (39 кв.м). Профессиональная 3D-визуализация интерьера | Кирилл Бахарев">
 
   <!-- Open Graph для мессенджеров и соцсетей -->
   <meta property="og:type" content="website"> 
-  <meta property="og:title" content="3D-тур ЖК Маяковский | 3-комнатная квартира 80м²"> 
+  <meta property="og:title" content="3D-тур ЖК Маяковский | 1-комнатная квартира 39м²"> 
   <meta property="og:description" content="Виртуальный тур по интерьеру квартиры | Кирилл Бахарев."> 
-  <meta property="og:url" content="https://3d.wolf-studio.ru/zhk-mayakovsky/tip1-3k80/"> 
-  <meta property="og:image" content="https://3d.wolf-studio.ru/zhk-mayakovsky/tip1-3k80/img/preview.jpg">
+  <meta property="og:url" content="https://zhk-mayakovsky.wolf-studio.ru/tip1-1k39/"> 
+  <meta property="og:image" content="https://zhk-mayakovsky.wolf-studio.ru/tip1-1k39/img/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -77,8 +77,8 @@
       <span><b>Режим «До/После»:</b> переключайтесь в любой момент с помощью тумблера в левом верхнем углу</span>
     </div>
     <div class="sch-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-      <span><b>Другие проекты:</b> вы можете посмотреть другие планировки через кнопку МЕНЮ в верхнем левом углу экрана</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span><b>Планировка:</b> навигация в левом нижнем углу поможет вам ориентироваться в квартире и быстро перемещаться по точкам</span>
     </div>
     <button type="button" id="start-controls-ok-btn" class="sch-ok-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -90,20 +90,20 @@
   <div id="sceneList">
     <ul class="scenes">
       <li class="scene">
-        <a href="https://3d.wolf-studio.ru/zhk-mayakovsky/tip1-s30/" class="text">Студия - 30м²</a>
+        <a href="https://zhk-mayakovsky.wolf-studio.ru/tip1-s30/" class="text">Студия - 30м²</a>
       </li>
       <li class="scene">
-        <a href="https://3d.wolf-studio.ru/zhk-mayakovsky/tip1-1k39/" class="text">1к. квартира - 39м²</a>
+        <a href="https://zhk-mayakovsky.wolf-studio.ru/tip1-2k70/" class="text">2к. квартира - 70м²</a>
       </li>
       <li class="scene">
-        <a href="https://3d.wolf-studio.ru/zhk-mayakovsky/tip1-2k70/" class="text">2к. квартира - 70м²</a>
+        <a href="https://zhk-mayakovsky.wolf-studio.ru/tip1-3k80/" class="text">3к. квартира - 80м²</a>
       </li>
     </ul>
   </div>
 
   <!-- Верхняя плашка с названием -->
   <div id="titleBar">
-    <h1 class="sceneName">3-КОМНАТНАЯ | 80м²</h1>
+    <h1 class="sceneName">1-КОМНАТНАЯ | 39м²</h1>
   </div>
 
   <!-- Кнопка открытия меню квартир -->
@@ -127,21 +127,6 @@
       <ellipse cx="12" cy="12" rx="9" ry="3.8"></ellipse>
       <ellipse cx="12" cy="12" rx="3.8" ry="9"></ellipse>
     </svg>
-  </button>
-
-  <!-- Кнопка аудиогида (управляется через ENABLE_AUDIO_GUIDE) -->
-  <button type="button" id="audio-guide-btn" class="audio-guide-btn is-hidden" title="Включить аудиоэкскурсию" aria-label="Аудиоэкскурсия">
-    <svg class="ag-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <line x1="23" y1="9" x2="17" y2="15"></line>
-      <line x1="17" y1="9" x2="23" y2="15"></line>
-    </svg>
-    <svg class="ag-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-    </svg>
-    <span class="ag-label">Аудиогид</span>
   </button>
 
   <!-- Кнопка полноэкранного режима (управляется через ENABLE_FULLSCREEN) -->
@@ -181,7 +166,7 @@
   <div id="mini-map-wrapper">
     <div id="mini-map-close-btn">&times;</div>
     <div class="map-inner">
-      <img src="img/plan.jpg" id="mini-map-img" alt="Планировка Маяковский Новокузнецк 3-комнатная 80м²">
+      <img src="img/plan.jpg" id="mini-map-img" alt="Планировка Маяковский Новокузнецк 1-комнатная 39м²">
       <div id="mini-map-points"></div>
       <div id="mini-map-dot"></div>
     </div>
@@ -208,31 +193,6 @@
   <script src="vendor/wolftour.js"></script>
   <script src="data.js"></script>
   <script src="index.js"></script>
-  <!-- Yandex.Metrika counter (оптимизировано для WolfTour Engine) -->
-  <script type="text/javascript">
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114723097', 'ym');
-
-        ym(114723097, 'init', {
-          ssr: true,
-          clickmap: false,
-          referrer: document.referrer,
-          url: location.href,
-          accurateTrackBounce: true,
-          trackLinks: true,
-          webvisor: false
-        });
-      }, 2500);
-    });
-  </script>
-  <noscript><div><img src="https://mc.yandex.ru/watch/114723097" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-  <!-- /Yandex.Metrika counter -->
 
 </body>
 </html>

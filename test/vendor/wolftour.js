@@ -501,28 +501,8 @@
       this.loading = new Set();
       this.queue = [];
       this.activeLoads = 0;
-      this.maxConcurrency = 8;
+      this.maxConcurrency = 12;
       this.previewCache = new Map();
-      this.activeSceneIds = new Set();
-    }
-
-    setActiveScenes(uids) {
-      this.activeSceneIds = new Set(uids.filter(Boolean));
-      this._evictUnused();
-    }
-
-    _evictUnused(forceAllInactive) {
-      const gl = this.gl;
-      if (!gl) return;
-      if (!forceAllInactive && this.textures.size <= 140) return;
-      for (const [key, tex] of this.textures) {
-        const uid = Number(key.split(':')[0]);
-        if (!this.activeSceneIds.has(uid)) {
-          gl.deleteTexture(tex);
-          this.textures.delete(key);
-          if (!forceAllInactive && this.textures.size <= 100) break;
-        }
-      }
     }
 
     get(sceneId, source, tile, highPriority) {
@@ -616,8 +596,14 @@
 
     _uploadTexture(source) {
       const gl = this.gl;
-      if (this.textures.size > 200) {
-        this._evictUnused();
+      if (this.textures.size > 600) {
+        for (const [oldKey, oldTex] of this.textures) {
+          if (!oldKey.includes(':0_')) {
+            gl.deleteTexture(oldTex);
+            this.textures.delete(oldKey);
+            if (this.textures.size <= 450) break;
+          }
+        }
       }
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -1009,49 +995,10 @@
       this._view = opts.view;
       this._hotspots = new HotspotContainer(viewer._overlayEl, this._view);
       this._hotspots.hide();
-      if (opts.pinFirstLevel) this.preloadPreview();
-    }
-    preloadPreview(onReady) {
-      if (!this._geometry || !this._source) {
-        if (onReady) onReady();
-        return;
+      if (opts.pinFirstLevel && this._geometry && this._source) {
+        const z0 = this._geometry.levelTiles(0);
+        for (let i = 0; i < z0.length; i++) viewer._texMgr.get(this._uid, this._source, z0[i]);
       }
-      const z0 = this._geometry.levelTiles(0);
-      const texMgr = this._viewer._texMgr;
-      let allReady = true;
-      for (let i = 0; i < z0.length; i++) {
-        if (!texMgr.get(this._uid, this._source, z0[i], true)) {
-          allReady = false;
-        }
-      }
-      if (allReady) {
-        if (onReady) onReady();
-        return;
-      }
-      if (onReady) {
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          clearInterval(checkTimer);
-          clearTimeout(fallbackTimer);
-          onReady();
-        };
-        const checkTimer = setInterval(() => {
-          const readyNow = z0.every(t => texMgr.textures.has(`${this._uid}:${t.key}`));
-          if (readyNow) finish();
-        }, 25);
-        const fallbackTimer = setTimeout(finish, 1200);
-      }
-    }
-    isPreviewReady() {
-      if (!this._geometry || !this._source) return true;
-      const z0 = this._geometry.levelTiles(0);
-      const texMgr = this._viewer._texMgr;
-      for (let i = 0; i < z0.length; i++) {
-        if (!texMgr.textures.has(`${this._uid}:${z0[i].key}`)) return false;
-      }
-      return true;
     }
     view() { return this._view; }
     hotspotContainer() { return this._hotspots; }
@@ -1113,11 +1060,6 @@
     setCompareScene(scene, ratio) {
       this._compareScene = scene || null;
       if (ratio != null) this._splitRatio = clamp(ratio, 0, 1);
-      if (this._compareScene) this._compareScene.preloadPreview();
-      this._texMgr.setActiveScenes([
-        this._currentScene && this._currentScene._uid,
-        this._compareScene && this._compareScene._uid
-      ]);
       this._dirty = true;
     }
     setSplitRatio(ratio) {
@@ -1150,18 +1092,12 @@
         this._prevScene.hotspotContainer().hide();
         this._fadeAlpha = 0;
         this._fadeStart = performance.now();
-        this._fadeDuration = (opts && opts.transitionDuration != null) ? opts.transitionDuration : 650;
+        this._fadeDuration = (opts && opts.transitionDuration != null) ? opts.transitionDuration : 450;
       } else {
         this._fadeAlpha = 1;
       }
       this._currentScene = scene;
       this._texMgr.queue.length = 0;
-      scene.preloadPreview();
-      this._texMgr.setActiveScenes([
-        this._currentScene._uid,
-        this._prevScene && this._prevScene._uid,
-        this._compareScene && this._compareScene._uid
-      ]);
       scene.view().setSize({ width: this._dom.clientWidth || 1, height: this._dom.clientHeight || 1 });
       scene.hotspotContainer().show();
       this._dirty = true;
@@ -1296,23 +1232,10 @@
       }
 
       if (this._prevScene && this._fadeAlpha < 1) {
-        const ready = !this._currentScene || this._currentScene.isPreviewReady() || (now - this._fadeStart > 1200);
-        if (!ready) {
-          this._fadeStart = now;
-          this._fadeAlpha = 0;
-        } else {
-          this._fadeAlpha = this._fadeDuration > 0
-            ? clamp((now - this._fadeStart) / this._fadeDuration, 0, 1)
-            : 1;
-        }
-        if (this._fadeAlpha >= 1) {
-          this._prevScene = null;
-          this._texMgr.setActiveScenes([
-            this._currentScene && this._currentScene._uid,
-            this._compareScene && this._compareScene._uid
-          ]);
-          this._texMgr._evictUnused(true);
-        }
+        this._fadeAlpha = this._fadeDuration > 0
+          ? clamp((now - this._fadeStart) / this._fadeDuration, 0, 1)
+          : 1;
+        if (this._fadeAlpha >= 1) this._prevScene = null;
         this._dirty = true;
       }
 

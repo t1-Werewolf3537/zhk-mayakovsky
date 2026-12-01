@@ -36,13 +36,13 @@
   // ГЛАВНЫЕ НАСТРОЙКИ ПРОЕКТА
   // =========================================================================
   var ENABLE_REPAIR_SWITCH = true; // true = сравнение отделки включено, false = полностью скрыто
-  var REPAIR_COMPARE_MODE = "switch"; // "slider" = шторка До/После на экране, "switch" = iOS-тумблер
+  var REPAIR_COMPARE_MODE = "slider"; // "slider" = шторка До/После на экране, "switch" = iOS-тумблер
   var ENABLE_SWITCH_HINT = true;   // true = показывать подсказку под iOS-тумблером, false = скрыть
-  var ENABLE_MINIMAP = true;        // true = планировка включена, false = полностью скрыта
+  var ENABLE_MINIMAP = true;
+  var ENABLE_AUDIO_GUIDE = false;        // true = планировка включена, false = полностью скрыта
   var ENABLE_MINIMAP_HINT = true;  // true = показывать подсказку над кнопкой «Планировка», false = скрыть
   var MINIMAP_OPEN_DESKTOP = false; // true = планировка сразу открыта на ПК, false = свёрнута
   var MINIMAP_OPEN_MOBILE = false;  // true = планировка сразу открыта на мобильных, false = свёрнута
-  var ENABLE_AUDIO_GUIDE = false;   // true = кнопка аудиогида включена, false = скрыта
   var ENABLE_FULLSCREEN = false;    // true = кнопка полноэкранного режима включена, false = скрыта
   var ENABLE_GYROSCOPE = true;     // true = кнопка гироскопа включена на мобильных, false = скрыта
   var ENABLE_DEMO_WATERMARK = false; // true = тестовая сетка поверх панорамы (для демо заказчику)
@@ -51,7 +51,7 @@
   var START_WITH_REPAIR = false;    // true = старт с ремонтом (_REPAIR), false = без ремонта
   var START_SCENE_INDEX = 2;        // Индекс стартовой сцены (нумерация с 0)
   var KEEP_VIEW_ANGLE = true;       // true = смотреть по ходу движения, false = стартовый ракурс сцены (initialViewParameters)
-  var APARTMENT_TITLE = "3-КОМНАТНАЯ | 80м²";
+  var APARTMENT_TITLE = "1-КОМНАТНАЯ | 39м²";
   var TILES_URL = "https://storage.yandexcloud.net/3d-zhk-mayakovsky/tip1-3k80/tiles";          // Путь к тайлам: "tiles" или ссылка на Яндекс Облако (без слеша на конце)
   var CAMERA_DRAG_SPEED = 0.65;     // Скорость вращения камеры (0.3 - плавно, 1.0 - стандарт)
   var CAMERA_INERTIA = 4.5;         // Затухание инерции (2.0 - длинный докат, 8.0 - быстрая остановка)
@@ -186,6 +186,13 @@
       pinFirstLevel: isInitial
     });
 
+    if (!isInitial) {
+      setTimeout(function() {
+        var z0 = geometry.levelTiles(0);
+        for (var k = 0; k < z0.length; k++) viewer._texMgr.get(scene._uid, source, z0[k]);
+      }, 1500 + idx * 250);
+    }
+
     // Создание стрелок перехода
     if (sceneData.linkHotspots) {
       sceneData.linkHotspots.forEach(function(hotspot) {
@@ -260,7 +267,7 @@
   var isSliderModeActive = Boolean(ENABLE_REPAIR_SWITCH && REPAIR_COMPARE_MODE === 'slider');
   var currentSplitRatio = 0.5;
 
-  // Мгновенное переключение сцен без задержки клика
+  // Переключение сцен
   function switchScene(scene, keepViewAngle) {
     if (!scene) return;
 
@@ -279,7 +286,7 @@
       finalScene.view.setParameters(finalScene.data.initialViewParameters);
     }
 
-    finalScene.scene.switchTo({ transitionDuration: 550 });
+    finalScene.scene.switchTo();
     if (viewer.setCompareScene) {
       viewer.setCompareScene(compareTarget ? compareTarget.scene : null, currentSplitRatio);
     }
@@ -805,147 +812,6 @@
           '</div>';
       }
       demoLayer.innerHTML = tilesHtml;
-    }
-  }
-
-  // Аудиогид по комнатам (управляется через ENABLE_AUDIO_GUIDE)
-  var audioGuideBtn = document.getElementById('audio-guide-btn');
-  if (audioGuideBtn) {
-    if (!ENABLE_AUDIO_GUIDE) {
-      audioGuideBtn.classList.add('is-hidden');
-    } else {
-      audioGuideBtn.classList.remove('is-hidden');
-      var hasVisibleSideBtn = (fsBtn && !fsBtn.classList.contains('is-hidden')) ||
-                              (gyroBtn && !gyroBtn.classList.contains('is-hidden'));
-      if (hasVisibleSideBtn) {
-        audioGuideBtn.classList.add('has-side-btn');
-      }
-
-      var guideAudio = new Audio();
-      guideAudio.preload = 'none';
-      var isGuideEnabled = false;
-      var hasPlayedWelcome = false;
-      var isPlayingWelcome = false;
-      var goodbyeTimer = null;
-      var currentRoomKey = '';
-      var visitedRooms = new Set();
-
-      var getRoomGroupKey = function(sceneObj) {
-        if (!sceneObj || !sceneObj.data) return '';
-        var raw = String(sceneObj.data.name || sceneObj.data.id || '').trim();
-        return raw.replace(/_REPAIR$/i, '').replace(/[_-]?\d+$/, '').toLowerCase();
-      };
-
-      var findActiveSceneWrapper = function() {
-        var cur = viewer.scene();
-        for (var i = 0; i < scenes.length; i++) {
-          if (scenes[i].scene === cur) return scenes[i];
-        }
-        return null;
-      };
-
-      var resolveRoomAudioSrc = function(activeWrapper) {
-        if (!activeWrapper) return null;
-        var pair = getScenePair(activeWrapper);
-        if (pair.base && pair.base.data && pair.base.data.audio) return pair.base.data.audio;
-        if (activeWrapper.data && activeWrapper.data.audio) return activeWrapper.data.audio;
-        var roomKey = getRoomGroupKey(activeWrapper);
-        if (!roomKey) return null;
-        for (var i = 0; i < scenes.length; i++) {
-          if (getRoomGroupKey(scenes[i]) === roomKey && scenes[i].data && scenes[i].data.audio) {
-            return scenes[i].data.audio;
-          }
-        }
-        return null;
-      };
-
-      var updateGuideBtnUI = function(active) {
-        audioGuideBtn.classList.toggle('is-playing', active);
-        var labelEl = audioGuideBtn.querySelector('.ag-label');
-        if (labelEl) labelEl.textContent = active ? 'Пауза' : 'Аудиогид';
-        audioGuideBtn.title = active ? 'Выключить аудиогид' : 'Включить аудиоэкскурсию';
-      };
-
-      var playActiveRoomFromStart = function(skipIfVisited) {
-        var activeWrapper = findActiveSceneWrapper();
-        var nextRoomKey = getRoomGroupKey(activeWrapper);
-        var src = resolveRoomAudioSrc(activeWrapper);
-        currentRoomKey = nextRoomKey;
-        isPlayingWelcome = false;
-
-        if (!src || (skipIfVisited && nextRoomKey && visitedRooms.has(nextRoomKey))) {
-          guideAudio.pause();
-          return;
-        }
-
-        if (nextRoomKey) visitedRooms.add(nextRoomKey);
-        guideAudio.pause();
-        guideAudio.src = src;
-        guideAudio.currentTime = 0;
-        guideAudio.play().catch(function() {});
-      };
-
-      guideAudio.addEventListener('ended', function() {
-        if (isPlayingWelcome && isGuideEnabled) {
-          isPlayingWelcome = false;
-          playActiveRoomFromStart(false);
-        }
-      });
-
-      audioGuideBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        clearTimeout(goodbyeTimer);
-
-        if (isGuideEnabled) {
-          isGuideEnabled = false;
-          isPlayingWelcome = false;
-          guideAudio.pause();
-          guideAudio.currentTime = 0;
-          updateGuideBtnUI(false);
-
-          if (data && data.audioGoodbye) {
-            goodbyeTimer = setTimeout(function() {
-              if (isGuideEnabled) return;
-              guideAudio.src = data.audioGoodbye;
-              guideAudio.currentTime = 0;
-              guideAudio.play().catch(function() {});
-            }, 1000);
-          }
-        } else {
-          isGuideEnabled = true;
-          updateGuideBtnUI(true);
-
-          if (!hasPlayedWelcome && data && data.audioWelcome) {
-            hasPlayedWelcome = true;
-            isPlayingWelcome = true;
-            guideAudio.pause();
-            guideAudio.src = data.audioWelcome;
-            guideAudio.currentTime = 0;
-            guideAudio.play().catch(function() {
-              isPlayingWelcome = false;
-              playActiveRoomFromStart(false);
-            });
-          } else {
-            playActiveRoomFromStart(false);
-          }
-        }
-      });
-
-      viewer.addEventListener('sceneChange', function() {
-        var activeWrapper = findActiveSceneWrapper();
-        var nextRoomKey = getRoomGroupKey(activeWrapper);
-        if (nextRoomKey === currentRoomKey) return;
-        currentRoomKey = nextRoomKey;
-
-        if (!isGuideEnabled) {
-          guideAudio.pause();
-          guideAudio.currentTime = 0;
-          return;
-        }
-
-        if (isPlayingWelcome) return;
-        playActiveRoomFromStart(true);
-      });
     }
   }
 
